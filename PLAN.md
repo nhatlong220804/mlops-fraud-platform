@@ -1,7 +1,6 @@
 # P3 — MLOps Platform (Fraud Model Lifecycle)
 
 **Repo:** `mlops-fraud-platform`
-**Thời lượng:** 3 tuần (tuần 10–12)
 **Vai trò:** MLOps / Platform Engineer (solo)
 **Quan hệ với P1:** P1 là **model + API**; P3 là **vòng đời**: build → test → registry → deploy → monitor → drift → retrain → rollback.
 
@@ -31,7 +30,7 @@ Một nền tảng nhỏ nhưng **đầy đủ vòng đời** cho model fraud:
 ### Success metrics
 | Metric | Target |
 |---|---|
-| Deploy frequency | ≥ 1/ngày (trong tuần cuối) |
+| Deploy frequency | ≥ 1/ngày ở mốc cuối |
 | Lead time commit → deploy | ≤ 15 phút |
 | MTTR (rollback) | ≤ 5 phút |
 | p95 latency | ≤ P1 baseline + 20% |
@@ -74,7 +73,7 @@ Một nền tảng nhỏ nhưng **đầy đủ vòng đời** cho model fraud:
 - Cost tăng gấp 5 vì autoscale sai → đo cost/1k, đặt budget alert.
 
 ### Constraints
-- 3 tuần, solo, ~5h/ngày.
+- Solo, ~5h/ngày.
 - Ngân sách cloud nhỏ: ưu tiên docker-compose local + Azure Container Apps free/consumption; tắt tài nguyên sau demo.
 - Không có team on-call thật → mô phỏng incident.
 
@@ -151,9 +150,9 @@ docs/
 
 ---
 
-## 5. 3-week execution
+## 5. Execution
 
-### Week 10 — IaC, CI, registry, versioning, orchestration
+### M1 — IaC, CI, registry, versioning, orchestration
 
 **Tasks**
 
@@ -173,7 +172,7 @@ docs/
 - `terraform plan` không lỗi.
 - Retrain job chạy local, idempotent (chạy 2 lần không tạo rác).
 
-### Week 11 — Canary/shadow, monitoring, drift, retrain gate
+### M2 — Canary/shadow, monitoring, drift, retrain gate
 
 **Tasks**
 1. `deploy.py`: deploy version mới với **canary 10%**, health check, đợi N phút, đọc metric.
@@ -191,7 +190,7 @@ docs/
 - Drift report tạo ra từ batch có drift giả lập.
 - Bảng: candidate vs production, quyết định promote/rollback.
 
-### Week 12 — Chaos, security, cost, governance, docs
+### M3 — Chaos, security, cost, governance, docs
 
 **Tasks**
 **Spec:** điền mục **"Spec vs reality"** trong design doc; viết 3 ADR: registry/lineage, canary vs shadow, retrain trigger.
@@ -314,10 +313,10 @@ mlops-fraud-platform/
 | Deploy hỏng toàn bộ | canary 10% + auto rollback |
 | Model tệ vẫn lên prod | eval gate + approval |
 | Alert fatigue | ngưỡng có cơ sở, gộp alert, gắn runbook |
-| Không rollback được | test rollback mỗi tuần, ghi MTTR |
+| Không rollback được | test rollback mỗi mốc, ghi MTTR |
 | Cost vượt | budget alert + autoscale có giới hạn |
 | Phụ thuộc P1 | pin version P1, không sửa P1 trong P3 |
-| Scope creep | 3 tuần cứng; bỏ L4 nếu trễ |
+| Scope creep | Timebox theo mốc; bỏ L4 nếu trễ |
 
 ---
 
@@ -339,14 +338,14 @@ Chi tiết + checklist: `projects/SPEC_TRACK.md`.
 
 | Artifact | Đường dẫn | Viết khi | Xong khi |
 |---|---|---|---|
-| Design doc | `docs/design/001-release-pipeline.md` | Week 10 (draft) | registry stages, canary gate, rollback path, drift→retrain, failure modes |
-| Spec vs reality | cùng file, mục 10 | Week 12 | mỗi dòng có "spec said / reality / change / ADR" |
-| ADR 001 | `docs/adr/001-registry-lineage.md` | Week 10 | lineage data → model → deploy |
-| ADR 002 | `docs/adr/002-canary-vs-shadow.md` | Week 11 | bảng so sánh + số phát hiện sự cố |
-| ADR 003 | `docs/adr/003-retrain-trigger.md` | Week 11 | ngưỡng gate + bằng chứng chặn model tệ |
-| SLO | `docs/slo.md` | Week 10 | SLI, SLO, error budget |
-| Runbook | `docs/runbook.md` | Week 12 | rollback 1 lệnh, xử lý drift, retrain khẩn |
-| Postmortem | `docs/incident_postmortem.md` | Week 12 | timeline, root cause, hành động |
+| Design doc | `docs/design/001-release-pipeline.md` | M1 (draft) | registry stages, canary gate, rollback path, drift→retrain, failure modes |
+| Spec vs reality | cùng file, mục 10 | M3 | mỗi dòng có "spec said / reality / change / ADR" |
+| ADR 001 | `docs/adr/001-registry-lineage.md` | M1 | lineage data → model → deploy |
+| ADR 002 | `docs/adr/002-canary-vs-shadow.md` | M2 | bảng so sánh + số phát hiện sự cố |
+| ADR 003 | `docs/adr/003-retrain-trigger.md` | M2 | ngưỡng gate + bằng chứng chặn model tệ |
+| SLO | `docs/slo.md` | M1 | SLI, SLO, error budget |
+| Runbook | `docs/runbook.md` | M3 | rollback 1 lệnh, xử lý drift, retrain khẩn |
+| Postmortem | `docs/incident_postmortem.md` | M3 | timeline, root cause, hành động |
 
 Điểm khác biệt của P3: spec ở đây là **hợp đồng vận hành** — nếu on-call không làm theo
 được thì spec sai, không phải on-call sai.

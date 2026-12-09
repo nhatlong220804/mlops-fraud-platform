@@ -16,7 +16,7 @@ Make the fraud model's whole lifecycle reproducible and safe: build, register, d
 This project is written **spec-first**. Start from
 [`docs/design/000-template.md`](docs/design/000-template.md) and
 [`docs/adr/000-template.md`](docs/adr/000-template.md); the first real design doc is due in
-week 10, and it gets a "Spec vs reality" section after measurement. Quality bar:
+M1, and it gets a "Spec vs reality" section after measurement. Quality bar:
 `projects/SPEC_TRACK.md`.
 
 ## Quickstart
@@ -35,7 +35,7 @@ On Windows without `make`:
 .\task.ps1 test
 ```
 
-Local stack (after week 10 of the plan):
+Local stack (after M1 of the plan):
 
 ```bash
 docker compose up
@@ -63,4 +63,4 @@ reports/        # measured results
 
 ## Plan
 
-See [`PLAN.md`](./PLAN.md) for the full depth checklist (core, rigor, production, research) and the week-by-week execution.
+See [`PLAN.md`](./PLAN.md) for the full depth checklist (core, rigor, production, research) and the milestone-by-milestone execution.
