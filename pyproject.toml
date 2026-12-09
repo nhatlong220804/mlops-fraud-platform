@@ -26,7 +26,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["src*", "platform*", "jobs*"]
+include = ["src*", "mlops_platform*", "jobs*"]
 
 [tool.ruff]
 line-length = 100
