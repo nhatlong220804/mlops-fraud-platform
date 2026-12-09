@@ -2,8 +2,8 @@
 
 Canary deploys, automated rollback, drift monitoring and a retraining gate for the fraud model.
 
-> Status: **skeleton** — implementation follows [`PLAN.md`](./PLAN.md).
-> Metrics below are filled only when measured; no invented numbers.
+> Status: **skeleton** - implementation follows [`PLAN.md`](./PLAN.md).
+> Metrics are filled only when measured; no invented numbers.
 
 ## Problem
 
@@ -11,29 +11,46 @@ Make the fraud model's whole lifecycle reproducible and safe: build, register, d
 
 ## Quickstart
 
+With `make` (Linux/macOS/CI):
+
 ```bash
-make setup
-make lint
-make test
+make setup && make lint && make test
+```
+
+On Windows without `make`:
+
+```powershell
+.\task.ps1 setup
+.\task.ps1 lint
+.\task.ps1 test
+```
+
+Local stack (after week 10 of the plan):
+
+```bash
+docker compose up
 ```
 
 ## Layout
 
 ```
-src/            # package code
-tests/          # unit / integration / contract tests
-docs/           # architecture, ADR, runbook, model card
-reports/        # measured results (metrics, ablations, load tests)
-.github/        # CI
+platform/       # registry, deploy, gate, drift
+jobs/           # retrain, backfill
+monitoring/     # prometheus, grafana, alerts
+infra/          # terraform / bicep
+docs/           # SLO, runbook, postmortem, model card
+reports/        # measured results
 ```
 
 ## Metrics
 
-| Metric | Result | Notes |
+| Metric | Target | Result |
 |---|---|---|
-| _fill after measuring_ | — | — |
+| Lead time (commit to deploy) | <= 15 min | - |
+| Rollback MTTR | <= 5 min | - |
+| Error rate | < 0.5% | - |
+| Cost / 1k predictions | reported | - |
 
 ## Plan
 
-See [`PLAN.md`](./PLAN.md) for the full 4-level depth checklist (core → rigor →
-production → research) and the week-by-week execution.
+See [`PLAN.md`](./PLAN.md) for the full depth checklist (core, rigor, production, research) and the week-by-week execution.
