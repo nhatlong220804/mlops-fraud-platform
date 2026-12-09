@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from platform.gate import decide  # noqa: E402
-from platform.registry import Registry  # noqa: E402
+from mlops_platform.gate import decide  # noqa: E402
+from mlops_platform.registry import Registry  # noqa: E402
 
 MODEL_REPO = ROOT.parent / "01-fraud-detection"
 REGISTRY = ROOT / "data" / "registry.db"

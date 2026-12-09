@@ -1,9 +1,9 @@
 """Registry and gate: promotion needs a better number, rollback needs to work."""
 
-from platform.gate import decide
-from platform.registry import Registry
-
 import pytest
+
+from mlops_platform.gate import decide
+from mlops_platform.registry import Registry
 
 
 def test_register_puts_a_model_in_staging(tmp_path):
