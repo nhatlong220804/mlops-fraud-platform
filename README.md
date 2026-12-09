@@ -1,5 +1,7 @@
 # MLOps Platform — Fraud Model Lifecycle
 
+[![ci](https://github.com/nhatlong220804/mlops-fraud-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/nhatlong220804/mlops-fraud-platform/actions/workflows/ci.yml)
+
 Canary deploys, automated rollback, drift monitoring and a retraining gate for the fraud model.
 
 > Status: **skeleton** - implementation follows [`PLAN.md`](./PLAN.md).
