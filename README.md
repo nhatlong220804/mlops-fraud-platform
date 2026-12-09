@@ -9,6 +9,14 @@ Canary deploys, automated rollback, drift monitoring and a retraining gate for t
 
 Make the fraud model's whole lifecycle reproducible and safe: build, register, deploy gradually, detect drift, retrain behind an evaluation gate, roll back fast.
 
+## Design docs
+
+This project is written **spec-first**. Start from
+[`docs/design/000-template.md`](docs/design/000-template.md) and
+[`docs/adr/000-template.md`](docs/adr/000-template.md); the first real design doc is due in
+week 10, and it gets a "Spec vs reality" section after measurement. Quality bar:
+`projects/SPEC_TRACK.md`.
+
 ## Quickstart
 
 With `make` (Linux/macOS/CI):

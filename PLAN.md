@@ -156,6 +156,9 @@ docs/
 ### Week 10 — IaC, CI, registry, versioning, orchestration
 
 **Tasks**
+
+**Trước khi code:** viết draft `docs/design/001-release-pipeline.md` — registry stages, canary gate, rollback path, drift → retrain, failure modes. Không viết workflow YAML trước khi mục 5.2/5.4 xong.
+
 1. Tách P1 thành package cài được (`pip install -e ../fraud-detection-platform`) hoặc dùng image P1 làm base.
 2. `ci.yml`: ruff → pytest → build image → **smoke test container** (gọi `/health`, `/score`) → push GHCR với tag = git sha + digest.
 3. MLflow server (docker-compose) + `registry.py`: `register(model, metrics, data_version)`, `promote(version, stage)`, `rollback(stage)`.
@@ -191,6 +194,7 @@ docs/
 ### Week 12 — Chaos, security, cost, governance, docs
 
 **Tasks**
+**Spec:** điền mục **"Spec vs reality"** trong design doc; viết 3 ADR: registry/lineage, canary vs shadow, retrain trigger.
 1. Chaos: kill container, inject latency, tắt Redis/DB → đo MTTR, ghi `docs/incident_postmortem.md`.
 2. Security: secret management (GitHub Secrets + ACA secrets), image scan (Trivy), auth cho endpoint, rate limit.
 3. Cost: đo cost/1k prediction; autoscale rule; budget alert.
@@ -329,7 +333,27 @@ mlops-fraud-platform/
 
 ---
 
-## 12. CV / interview
+## 12. Spec track — lợi thế IS (bắt buộc)
+
+Chi tiết + checklist: `projects/SPEC_TRACK.md`.
+
+| Artifact | Đường dẫn | Viết khi | Xong khi |
+|---|---|---|---|
+| Design doc | `docs/design/001-release-pipeline.md` | Week 10 (draft) | registry stages, canary gate, rollback path, drift→retrain, failure modes |
+| Spec vs reality | cùng file, mục 10 | Week 12 | mỗi dòng có "spec said / reality / change / ADR" |
+| ADR 001 | `docs/adr/001-registry-lineage.md` | Week 10 | lineage data → model → deploy |
+| ADR 002 | `docs/adr/002-canary-vs-shadow.md` | Week 11 | bảng so sánh + số phát hiện sự cố |
+| ADR 003 | `docs/adr/003-retrain-trigger.md` | Week 11 | ngưỡng gate + bằng chứng chặn model tệ |
+| SLO | `docs/slo.md` | Week 10 | SLI, SLO, error budget |
+| Runbook | `docs/runbook.md` | Week 12 | rollback 1 lệnh, xử lý drift, retrain khẩn |
+| Postmortem | `docs/incident_postmortem.md` | Week 12 | timeline, root cause, hành động |
+
+Điểm khác biệt của P3: spec ở đây là **hợp đồng vận hành** — nếu on-call không làm theo
+được thì spec sai, không phải on-call sai.
+
+---
+
+## 13. CV / interview
 
 ### CV bullets (điền số thật)
 ```
@@ -357,7 +381,7 @@ MLOps Platform for Fraud Model — GitHub Actions, MLflow, Docker, Azure, Promet
 
 ---
 
-## 13. Definition of Done
+## 14. Definition of Done
 
 - [ ] `docker compose up` chạy full stack local (API + MLflow + Prometheus + Grafana).
 - [ ] CI xanh, image lên GHCR.
@@ -369,3 +393,4 @@ MLOps Platform for Fraud Model — GitHub Actions, MLflow, Docker, Azure, Promet
 - [ ] Model card + runbook + SLO.
 - [ ] README 30 giây hiểu, có sơ đồ + số.
 - [ ] Tag `v0.1.0`.
+- [ ] Design doc có "Spec vs reality"; 3 ADR accepted; SLO + runbook khớp với gate thật.
