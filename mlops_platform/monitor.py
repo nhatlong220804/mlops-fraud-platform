@@ -26,7 +26,9 @@ def psi(reference: np.ndarray, current: np.ndarray, bins: int = 10) -> float:
     current_share = np.clip(
         np.histogram(current, bins=edges)[0] / current.size, 1e-6, None
     )
-    return float(np.sum((current_share - reference_share) * np.log(current_share / reference_share)))
+    return float(
+        np.sum((current_share - reference_share) * np.log(current_share / reference_share))
+    )
 
 
 def drift_verdict(value: float) -> str:
