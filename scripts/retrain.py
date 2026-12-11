@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -56,21 +57,45 @@ def train() -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default=None)
+    parser.add_argument("--approve", default=None, help="name of the approver")
+    parser.add_argument(
+        "--require-approval",
+        action="store_true",
+        default=os.environ.get("PLATFORM_REQUIRE_APPROVAL") == "1",
+        help="register the candidate but wait for a named approver before promoting",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="use fixed candidate metrics instead of training, for CI smoke tests",
+    )
     args = parser.parse_args()
 
     version = args.version or f"xgb-{datetime.now(UTC):%Y%m%d-%H%M%S}"
-    artifact = train()
+    if args.dry_run:
+        artifact = {
+            "metrics": {"pr_auc": 0.51, "recall_at_1pct_fpr": 0.43},
+            "lineage": {"data_hash": "dry-run", "model_repo": "dry-run", "trained_rows": 0,
+                        "threshold": 0.0},
+        }
+    else:
+        artifact = train()
 
     registry = Registry(REGISTRY)
     production = registry.get(stage="production")
     registry.register(version, artifact["metrics"], artifact["lineage"])
 
     allowed, reason = decide(artifact["metrics"], production.metrics if production else None)
-    if allowed:
-        registry.promote(version)
-        outcome = "promoted"
-    else:
+    if not allowed:
         outcome = "rejected"
+    elif args.require_approval and not args.approve:
+        outcome = "awaiting-approval"
+        reason = f"{reason}; waiting for a named approver"
+    else:
+        registry.promote(
+            version, approved_by=args.approve, require_approval=args.require_approval
+        )
+        outcome = "promoted"
 
     lines = [
         "# M1 — retrain and release gate (measured)",

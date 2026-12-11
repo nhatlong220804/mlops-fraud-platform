@@ -97,3 +97,31 @@ def test_a_candidate_missing_a_metric_is_rejected():
 
     assert allowed is False
     assert "recall_at_1pct_fpr" in reason
+
+def test_promotion_without_approval_is_refused_when_required(tmp_path):
+    import pytest
+
+    registry = Registry(tmp_path / "registry.db")
+    registry.register("m1", {"pr_auc": 0.5}, {})
+
+    with pytest.raises(PermissionError, match="approver"):
+        registry.promote("m1", require_approval=True)
+
+
+def test_promotion_with_an_approver_records_the_name(tmp_path):
+    registry = Registry(tmp_path / "registry.db")
+    registry.register("m1", {"pr_auc": 0.5}, {})
+
+    registry.promote("m1", approved_by="nhnl", require_approval=True)
+
+    event = [item for item in registry.history() if item["action"] == "promote"][-1]
+    assert "nhnl" in event["detail"]
+
+
+def test_approval_is_optional_by_default(tmp_path):
+    registry = Registry(tmp_path / "registry.db")
+    registry.register("m1", {"pr_auc": 0.5}, {})
+
+    registry.promote("m1")
+
+    assert registry.get(stage="production").version == "m1"

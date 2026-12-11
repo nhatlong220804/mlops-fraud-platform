@@ -1,0 +1,36 @@
+name: retrain
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"   # Monday 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    # Configure required reviewers on this environment in repo settings; the job
+    # waits for a human before it runs, which is the approval gate.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint and test
+        run: |
+          pip install -r requirements-dev.txt
+          ruff check src tests scripts mlops_platform jobs
+          pytest
+
+      - name: Release decision (dry run)
+        run: |
+          python scripts/retrain.py --dry-run --require-approval --approve "${{ github.actor }}"
+
+      - name: Show the decision
+        if: always()
+        run: cat reports/m1-retrain.md
