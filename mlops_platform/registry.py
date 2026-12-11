@@ -81,7 +81,19 @@ class Registry:
             return None
         return ModelVersion(row[0], row[1], json.loads(row[2]), json.loads(row[3]), row[4])
 
-    def promote(self, version: str, stage: str = "production") -> None:
+    def promote(
+        self,
+        version: str,
+        stage: str = "production",
+        approved_by: str | None = None,
+        require_approval: bool = False,
+    ) -> None:
+        """Promote a version. With `require_approval`, a named approver is mandatory."""
+        if require_approval and not approved_by:
+            raise PermissionError(
+                "promotion requires an approver; pass approved_by or disable the requirement"
+            )
+
         current = self.get(stage=stage)
         with sqlite3.connect(self.path) as connection:
             if current and current.version != version:
@@ -93,9 +105,10 @@ class Registry:
                     (current.version, f"replaced by {version}", self._now()),
                 )
             connection.execute("UPDATE models SET stage = ? WHERE version = ?", (stage, version))
+            detail = f"{stage} by {approved_by}" if approved_by else stage
             connection.execute(
                 "INSERT INTO events (version, action, detail, at) VALUES (?, 'promote', ?, ?)",
-                (version, stage, self._now()),
+                (version, detail, self._now()),
             )
 
     def rollback(self, stage: str = "production") -> ModelVersion:
